@@ -1,0 +1,13 @@
+# artifacts
+*.qcow2
+*.img
+*.zip
+*.iso
+
+# secrets / runtime
+secrets/
+*.log
+pid
+
+# local
+.env
