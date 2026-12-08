@@ -44,10 +44,29 @@ Contoh untuk 6 device: guest `5555–5560` → host `5566–5571`.
 |---|---|
 | `scripts/01-provision-host.sh` | install QEMU, unduh image Ubuntu cloud, buat cloud-init seed |
 | `scripts/02-setup-guest.sh` | di guest: `linux-modules-extra`, binderfs, Docker |
-| `scripts/03-create-devices.sh` | buat N container Redroid dengan port & data terpisah |
 | `scripts/04-deploy-agent.sh` | deploy `cloudphone-agent` ke semua device dengan ID unik |
+| `deploy/Dockerfile` | build image `redroid-spoof` (BT HAL di-patch, baca `ro.boot.btmac`) |
+| `deploy/bt_hal.patched` | binary BT HAL hasil patch |
+| `deploy/compose.yaml` | 6 device, identitas lengkap via cmdline (tanpa `.sh`) |
+| `deploy/legacy/*` | script lama (buat device + spoof runtime), tidak dipakai lagi |
 | `systemd/redroid-vm.service` | unit QEMU agar guest auto-start |
 | `docs/TROUBLESHOOTING.md` | masalah yang pernah muncul dan solusinya |
+
+## Identitas per-device (baked, tanpa `.sh`)
+
+Identitas **tidak lagi** di-apply lewat script pasca-boot. Semuanya dibawa lewat
+cmdline container di `deploy/compose.yaml`:
+
+- `ro.product.*` + `ro.product.<partisi>.model` → `device_name` di Android ikut
+  nama model (seed Settings saat boot pertama).
+- `androidboot.redroid_mac` → MAC WiFi.
+- `androidboot.btmac` → MAC Bluetooth (unik per device).
+
+MAC Bluetooth tadinya hardcoded `3C:5A:B4:01:02:03` di
+`/vendor/bin/hw/android.hardware.bluetooth@1.1-service.sim` (simulasi rootcanal).
+Patch mengubah key property `vendor.bt.rootcanal_mac_address` menjadi
+`ro.boot.btmac` (offset byte 332381, NUL-padded), sehingga MAC BT diambil dari
+`androidboot.btmac` per container — tanpa `setprop` runtime.
 
 ## Quick start
 
@@ -59,10 +78,13 @@ sudo systemctl enable --now redroid-vm   # setelah unit dipasang
 # 2. setup guest (sekali)
 sudo ./scripts/02-setup-guest.sh
 
-# 3. buat device
-sudo ./scripts/03-create-devices.sh 6
+# 3. build image patched (di guest)
+cd deploy && sudo docker build -t redroid-spoof:15.0.0 .
 
-# 4. (opsional) deploy agent
+# 4. jalankan 6 device (tanpa .sh)
+sudo docker compose -f deploy/compose.yaml up -d
+
+# 5. (opsional) deploy agent
 sudo ./scripts/04-deploy-agent.sh /path/agent-deploy 6
 ```
 
