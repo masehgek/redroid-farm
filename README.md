@@ -67,8 +67,17 @@ cmdline container di `deploy/compose.yaml`:
 
 `deploy/rootfs/**/build.prop` di-generate dari base image: token `redroid_x86_64`
 dan `redroid15_x86_64` diganti `redroid`/`redroid15`, `userdebug` → `user`.
-Prop ABI asli (`ro.product.cpu.abi`, `abilist`, `ro.bionic.*`, `dalvik.vm.isa.*`)
-**tetap** `x86_64/x86` — itu mesin nyata + ARM translation, bukan identitas build.
+
+**ABI di-spoof ke ARM** lewat cmdline (6 device):
+- `ro.product.cpu.abi=arm64-v8a` (tidak lagi `x86_64`).
+- `abilist` diurutkan ARM dulu: `arm64-v8a,armeabi-v7a,armeabi,x86_64,x86`
+  (berlaku juga di partisi `system`/`vendor`/`odm`).
+- `ro.bionic.arch=x86_64`, `ro.dalvik.vm.isa.arm=x86`, dst **tetap** — itu mesin
+  nyata + mekanisme `libndk_translation`. Jangan diubah, bootloop.
+
+> Catatan: `x86_64` **wajib tetap ada di `abilist`**. Kalau dibuang total,
+> PackageManager gagal scan paket system ber-ABI `x86_64` (mis.
+> `android.ext.services`) dan `system_server` crash saat boot.
 
 MAC Bluetooth tadinya hardcoded `3C:5A:B4:01:02:03` di
 `/vendor/bin/hw/android.hardware.bluetooth@1.1-service.sim` (simulasi rootcanal).
