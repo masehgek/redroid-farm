@@ -66,6 +66,11 @@ sudo ./scripts/03-create-devices.sh 6
 sudo ./scripts/04-deploy-agent.sh /path/agent-deploy 6
 ```
 
+## Auto-push
+
+Perubahan di folder ini disinkronkan otomatis ke GitHub tiap menit oleh job
+`run` di `/home/boxd/redroid-autopush/autopush.run.ts` (lihat `run jobs`).
+
 ## Catatan keamanan
 
 - **ADB tanpa autentikasi.** Jangan expose port ADB ke internet kecuali sadar
