@@ -61,6 +61,14 @@ cmdline container di `deploy/compose.yaml`:
   nama model (seed Settings saat boot pertama).
 - `androidboot.redroid_mac` → MAC WiFi.
 - `androidboot.btmac` → MAC Bluetooth (unik per device).
+- `ro.build.*` (`id`, `version.incremental`, `display.id`, `description`,
+  `flavor`, `product`) + semua `*.build.fingerprint` per partisi → build image
+  **tanpa `x86`** dan cocok dengan device masing-masing.
+
+`deploy/rootfs/**/build.prop` di-generate dari base image: token `redroid_x86_64`
+dan `redroid15_x86_64` diganti `redroid`/`redroid15`, `userdebug` → `user`.
+Prop ABI asli (`ro.product.cpu.abi`, `abilist`, `ro.bionic.*`, `dalvik.vm.isa.*`)
+**tetap** `x86_64/x86` — itu mesin nyata + ARM translation, bukan identitas build.
 
 MAC Bluetooth tadinya hardcoded `3C:5A:B4:01:02:03` di
 `/vendor/bin/hw/android.hardware.bluetooth@1.1-service.sim` (simulasi rootcanal).
