@@ -50,7 +50,11 @@ ro.build.flavor=redroid-user
 # ro.product.cpu.abi and ro.product.cpu.abi2 are obsolete,
 # use ro.product.cpu.abilist instead.
 ro.product.cpu.abi=x86_64
-ro.product.locale=en-US
+ro.product.locale=id-ID
+ro.product.locale.language=id
+ro.product.locale.region=ID
+persist.sys.locale=id-ID
+persist.sys.timezone=Asia/Jakarta
 ro.wifi.channels=
 # ro.build.product is obsolete; use ro.product.device
 ro.build.product=redroid
