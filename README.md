@@ -1,0 +1,119 @@
+# Redroid Farm
+
+Menjalankan banyak instance **Redroid** (Android 15, GApps, ARM64 translation) di
+atas VM Linux yang kernel-nya tidak punya driver `binder`.
+
+## Kenapa pakai VM bersarang?
+
+Kernel VM host (6.18) di-compile tanpa dukungan module (`/proc/modules` tidak
+ada) dan tanpa driver `binder`/`binderfs`. Redroid butuh `binderfs`, jadi kita
+jalankan VM Ubuntu 24.04 bersarang lewat QEMU/KVM (kernel 6.8 punya
+`binder_linux` di `linux-modules-extra`), lalu Redroid berjalan sebagai
+container Docker di dalam guest.
+
+Nested virtualization sudah tersedia di VM host ini (`/dev/kvm`, `nested=1`,
+AMD EPYC).
+
+## Arsitektur
+
+```
+VM host (Ubuntu 24.04, kernel 6.18)
+└── QEMU/KVM guest (Ubuntu 24.04, kernel 6.8)   ← systemd: redroid-vm
+    ├── binderfs di /dev/binderfs
+    ├── Docker
+    └── redroid1..N (Android 15 + GApps + libndk_translation)
+        └── cloudphone-agent (opsional)
+```
+
+## Port
+
+| Tujuan | Rumus |
+|---|---|
+| ADB device ke-i (guest) | `5554 + i` (i = 1..N) |
+| ADB device ke-i (host) | `5565 + i` → diteruskan QEMU |
+| SSH guest | host `2222` → guest `22` |
+
+Contoh untuk 6 device: guest `5555–5560` → host `5566–5571`.
+
+> Akses publik dibatasi maksimal **3 port raw** per VM; buka seperlunya saja.
+>
+
+## Isi repo
+
+| Path | Fungsi |
+|---|---|
+| `scripts/01-provision-host.sh` | install QEMU, unduh image Ubuntu cloud, buat cloud-init seed |
+| `scripts/02-setup-guest.sh` | di guest: `linux-modules-extra`, binderfs, Docker |
+| `scripts/04-deploy-agent.sh` | deploy `cloudphone-agent` ke semua device dengan ID unik |
+| `deploy/Dockerfile` | build image `redroid-spoof` (BT HAL di-patch, baca `ro.boot.btmac`) |
+| `deploy/bt_hal.patched` | binary BT HAL hasil patch |
+| `deploy/compose.yaml` | 6 device, identitas lengkap via cmdline (tanpa `.sh`) |
+| `deploy/legacy/*` | script lama (buat device + spoof runtime), tidak dipakai lagi |
+| `systemd/redroid-vm.service` | unit QEMU agar guest auto-start |
+| `docs/TROUBLESHOOTING.md` | masalah yang pernah muncul dan solusinya |
+
+## Identitas per-device (baked, tanpa `.sh`)
+
+Identitas **tidak lagi** di-apply lewat script pasca-boot. Semuanya dibawa lewat
+cmdline container di `deploy/compose.yaml`:
+
+- `ro.product.*` + `ro.product.<partisi>.model` → `device_name` di Android ikut
+  nama model (seed Settings saat boot pertama).
+- `androidboot.redroid_mac` → MAC WiFi.
+- `androidboot.btmac` → MAC Bluetooth (unik per device).
+- `ro.build.*` (`id`, `version.incremental`, `display.id`, `description`,
+  `flavor`, `product`) + semua `*.build.fingerprint` per partisi → build image
+  **tanpa `x86`** dan cocok dengan device masing-masing.
+
+`deploy/rootfs/**/build.prop` di-generate dari base image: token `redroid_x86_64`
+dan `redroid15_x86_64` diganti `redroid`/`redroid15`, `userdebug` → `user`.
+
+**ABI di-spoof ke ARM** lewat cmdline (6 device):
+- `ro.product.cpu.abi=arm64-v8a` (tidak lagi `x86_64`).
+- `abilist` diurutkan ARM dulu: `arm64-v8a,armeabi-v7a,armeabi,x86_64,x86`
+  (berlaku juga di partisi `system`/`vendor`/`odm`).
+- `ro.bionic.arch=x86_64`, `ro.dalvik.vm.isa.arm=x86`, dst **tetap** — itu mesin
+  nyata + mekanisme `libndk_translation`. Jangan diubah, bootloop.
+
+> Catatan: `x86_64` **wajib tetap ada di `abilist`**. Kalau dibuang total,
+> PackageManager gagal scan paket system ber-ABI `x86_64` (mis.
+> `android.ext.services`) dan `system_server` crash saat boot.
+
+MAC Bluetooth tadinya hardcoded `3C:5A:B4:01:02:03` di
+`/vendor/bin/hw/android.hardware.bluetooth@1.1-service.sim` (simulasi rootcanal).
+Patch mengubah key property `vendor.bt.rootcanal_mac_address` menjadi
+`ro.boot.btmac` (offset byte 332381, NUL-padded), sehingga MAC BT diambil dari
+`androidboot.btmac` per container — tanpa `setprop` runtime.
+
+## Quick start
+
+```bash
+# 1. di VM host (root)
+sudo ./scripts/01-provision-host.sh
+sudo systemctl enable --now redroid-vm   # setelah unit dipasang
+
+# 2. setup guest (sekali)
+sudo ./scripts/02-setup-guest.sh
+
+# 3. build image patched (di guest)
+cd deploy && sudo docker build -t redroid-spoof:15.0.0 .
+
+# 4. jalankan 6 device (tanpa .sh)
+sudo docker compose -f deploy/compose.yaml up -d
+
+# 5. (opsional) deploy agent
+sudo ./scripts/04-deploy-agent.sh /path/agent-deploy 6
+```
+
+## Auto-push
+
+Perubahan di folder ini disinkronkan otomatis ke GitHub tiap menit oleh job
+`run` di `/home/user/redroid-autopush/autopush.run.ts` (lihat `run jobs`).
+
+## Catatan keamanan
+
+- **ADB tanpa autentikasi.** Jangan expose port ADB ke internet kecuali sadar
+  risikonya. Lebih aman lewat SSH tunnel.
+- Password guest disimpan di `secrets/guest-password` (gitignored), bukan di repo.
+- Image Redroid pihak ketiga membawa komponen Google proprietary; kamu
+  bertanggung jawab atas lisensi/ToS-nya.

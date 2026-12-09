@@ -1,0 +1,2 @@
+on post-fs-data
+    exec - root root -- /system/bin/mount -o bind /vendor/etc/fake_battery /sys/class/power_supply

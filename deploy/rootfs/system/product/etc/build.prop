@@ -1,0 +1,32 @@
+####################################
+# from generate-common-build-props
+# These properties identify this partition image.
+####################################
+ro.product.product.brand=redroid
+ro.product.product.device=redroid
+ro.product.product.manufacturer=redroid
+ro.product.product.model=redroid15
+ro.product.product.name=redroid
+ro.product.build.date=Thu Sep  5 13:14:53 UTC 2024
+ro.product.build.date.utc=1725542093
+ro.product.build.fingerprint=redroid/redroid/redroid:15/AP3A.240905.015.A2/eng.frank.00000000.000000:user/release-keys
+ro.product.build.id=AP3A.240905.015.A2
+ro.product.build.tags=test-keys
+ro.product.build.type=userdebug
+ro.product.build.version.incremental=eng.frank.00000000.000000
+ro.product.build.version.release=15
+ro.product.build.version.release_or_codename=15
+ro.product.build.version.sdk=35
+####################################
+# from variable ADDITIONAL_PRODUCT_PROPERTIES
+####################################
+ro.product.build.16k_page.enabled=false
+ro.build.characteristics=default
+ro.product.cpu.pagesize.max=16384
+# Value overridden by post_process_props.py. Original value: default
+ro.dalvik.vm.enable_uffd_gc=true
+####################################
+# from variable PRODUCT_PRODUCT_PROPERTIES
+####################################
+persist.wm.extensions.enabled=true
+# end of file

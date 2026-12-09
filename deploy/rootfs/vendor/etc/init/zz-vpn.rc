@@ -1,0 +1,3 @@
+on post-fs-data
+    mkdir /dev/net 0755 root root
+    exec - root root -- /system/bin/sh /vendor/etc/vpn-tun.sh
