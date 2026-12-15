@@ -107,6 +107,23 @@ docker pull ghcr.io/masehgek/redroid-spoof:15.0.0
 > repo: halaman package -> *Package settings* -> *Connect repository* -> pilih
 > `redroid-farm` (sekaligus tempat mengubah visibilitas jadi public).
 
+## Tuning resource
+
+Unit QEMU memakai `Environment=GUEST_MEM` / `GUEST_SMP` (default 16384 MB / 6
+vCPU). Override per mesin lewat drop-in:
+
+```bash
+sudo mkdir -p /etc/systemd/system/redroid-vm.service.d
+printf '[Service]\nEnvironment=GUEST_MEM=5120 GUEST_SMP=2\n' \
+  | sudo tee /etc/systemd/system/redroid-vm.service.d/override.conf
+sudo systemctl daemon-reload && sudo systemctl restart redroid-vm
+```
+
+- Disk guest: `cache=none,aio=io_uring,discard=unmap` - RAM host tidak dipakai
+  ganda; `sudo fstrim -av` di guest mengecilkan qcow2 di host.
+- `virtio-balloon` - host bisa menarik kembali RAM guest yang idle.
+- zram swap dipasang oleh `02-setup-guest.sh` (`min(ram/4, 2048)`, zstd).
+
 ## Quick start
 
 ```bash
