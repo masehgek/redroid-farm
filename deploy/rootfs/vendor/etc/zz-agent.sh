@@ -25,12 +25,14 @@ S=${SIGNALING:-$(getprop ro.boot.agent_signaling)}
 I=${ICE_SERVERS:-$(getprop ro.boot.agent_ice)}
 F=${MAX_FPS:-$(getprop ro.boot.agent_fps)}
 M=${MAX_SIZE:-$(getprop ro.boot.agent_max_size)}
+R=${ROOT:-$(getprop ro.boot.agent_root)}
 
 A="-id $ID"
 [ -n "$S" ] && A="$A -signaling $S"
 [ -n "$I" ] && A="$A -ice-servers $I"
 [ -n "$F" ] && A="$A -max-fps $F"
 [ -n "$M" ] && A="$A -max-size $M"
+[ "$R" = "1" ] && A="$A -root"
 
 cd "$D"
 LD_LIBRARY_PATH=$D exec ./cloudphone-agent $A >> "$D/agent.log" 2>&1 < /dev/null
