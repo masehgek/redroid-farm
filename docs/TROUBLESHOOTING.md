@@ -172,3 +172,17 @@ adb shell pm install-write -S <size> <session> base /data/local/tmp/f.apk
 adb shell pm install-commit <session>
 adb shell pm dump <package> | grep primaryCpuAbi     # harus x86_64
 ```
+
+## 15. Copy teks dari device ke PC tidak sampai ke agent
+
+Android membatasi pembacaan clipboard ke app fokus/IME. `scrcpy-server` yang
+dijalankan agent sebagai root (tanpa package) ditolak; sebagai **shell
+(UID 2000)** ia diizinkan. Jalankan agent dengan `-root`:
+
+```bash
+# /data/cloudfiles/agent.env
+ROOT=1
+```
+
+Cek: `adb shell ps -A -o ARGS | grep cloudphone-agent | grep -o -- -root`
+dan `agent.log` harus memuat `[Agent] Received clipboard from device`.
