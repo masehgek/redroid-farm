@@ -120,6 +120,17 @@ Opsi: pakai app VPN yang menyediakan lib `x86_64`, atau pasang VPN di level
 guest/container (mis. WireGuard di Ubuntu guest) agar berlaku untuk semua
 container.
 
+Kalau APK ternyata **membawa lib `x86_64`** (cek `unzip -l app.apk | grep lib/`),
+reinstall dengan ABI itu supaya tidak lewat translasi ARM:
+
+```bash
+adb install --abi x86_64 -r app.apk
+adb shell pm dump <package> | grep primaryCpuAbi   # harus x86_64
+```
+
+Contoh nyata: FlashVPN - sebelumnya `primaryCpuAbi=arm64-v8a` dan crash SIGILL;
+setelah `--abi x86_64` jalan normal.
+
 ## 13. Agent mati setelah boot dan tidak hidup lagi
 
 Gejala: `ps` tidak menemukan `cloudphone-agent`, log berhenti tiba-tiba tanpa
