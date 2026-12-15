@@ -21,6 +21,23 @@ sudo apt-get install -y -qq systemd-zram-generator
 printf '[zram0]\nzram-size = min(ram / 4, 2048)\ncompression-algorithm = zstd\n' | sudo tee /etc/systemd/zram-generator.conf >/dev/null
 sudo systemctl daemon-reload
 sudo systemctl start systemd-zram-setup@zram0.service || true
+echo 'vm.swappiness=100' | sudo tee /etc/sysctl.d/99-zram.conf >/dev/null
+sudo sysctl -q -w vm.swappiness=100
+
+# docker: batasi log + hilangkan proses docker-proxy (DNAT langsung)
+printf '{"log-driver":"json-file","log-opts":{"max-size":"10m","max-file":"2"},"userland-proxy":false}\n' | sudo tee /etc/docker/daemon.json >/dev/null
+sudo systemctl restart docker || true
+
+# journald dibatasi agar disk tidak membengkak
+sudo mkdir -p /etc/systemd/journald.conf.d
+printf '[Journal]\nSystemMaxUse=200M\n' | sudo tee /etc/systemd/journald.conf.d/99-limit.conf >/dev/null
+sudo systemctl restart systemd-journald || true
+
+# noatime pada root fs (kurangi write I/O)
+if ! grep -q noatime /etc/fstab; then
+  sudo sed -i -E '/[[:space:]]\/[[:space:]]+ext4[[:space:]]/ s/(ext4[[:space:]]+)([^[:space:]]+)/\1\2,noatime/' /etc/fstab
+  sudo mount -o remount,noatime / || true
+fi
 
 # binder module: devices= wajib, tanpa itu binderfs hanya berisi binder-control
 echo binder_linux | sudo tee /etc/modules-load.d/redroid-binder.conf >/dev/null

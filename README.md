@@ -119,10 +119,14 @@ printf '[Service]\nEnvironment=GUEST_MEM=5120 GUEST_SMP=2\n' \
 sudo systemctl daemon-reload && sudo systemctl restart redroid-vm
 ```
 
-- Disk guest: `cache=none,aio=io_uring,discard=unmap` - RAM host tidak dipakai
-  ganda; `sudo fstrim -av` di guest mengecilkan qcow2 di host.
+- Disk guest: `cache=none,aio=io_uring,discard=unmap` + `num-queues=2` - RAM host
+  tidak dipakai ganda, I/O paralel; `sudo fstrim -av` di guest mengecilkan qcow2.
 - `virtio-balloon` - host bisa menarik kembali RAM guest yang idle.
-- zram swap dipasang oleh `02-setup-guest.sh` (`min(ram/4, 2048)`, zstd).
+- zram swap (`02-setup-guest.sh`): `min(ram/4, 2048)`, zstd, `swappiness=100`.
+- Docker guest: log `10m x 2`, `userland-proxy: false`; journald maks 200M;
+  root fs `noatime`.
+- Host: THP `always` (persist via `/etc/tmpfiles.d/thp.conf`) agar RAM guest
+  memakai 2 MB page.
 
 ## Quick start
 
