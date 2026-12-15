@@ -142,3 +142,21 @@ adb shell getprop init.svc.cloudphone_agent   # harus "running"
 adb shell 'stop cloudphone_agent; start cloudphone_agent'   # restart manual
 adb shell tail /data/local/tmp/agent.log
 ```
+
+## 14. VPN app konek (charon IKE OK) tapi `VpnJni: Cannot allocate TUN: Bad file descriptor`
+
+`VpnJni` Android membuka **`/dev/tun`**, bukan `/dev/net/tun`. Kalau hanya
+`/dev/net/tun` yang ada, `ioctl(TUNSETIFF)` gagal EBADF. `vpn-tun.sh` sekarang
+membuat kedua node:
+
+```bash
+mknod /dev/tun c 10 200 && chmod 666 /dev/tun
+```
+
+Gejala lain setelah VPN tersambung: **adb ke container putus** (trafik adb ikut
+masuk tun lewat policy routing netd, lihat redroid-doc #521). Kontrol device
+lewat agent/panel, atau matikan VPN dari dalam:
+
+```bash
+docker exec <container> am force-stop <package-vpn>
+```
