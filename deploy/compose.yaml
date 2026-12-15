@@ -2,7 +2,7 @@
 # No runtime spoof .sh. Image: redroid-spoof:15.0.0 (BT HAL reads ro.boot.btmac)
 services:
   redroid:
-    image: redroid-spoof:15.0.0
+    image: ghcr.io/masehgek/redroid-spoof:15.0.0
     privileged: true
     restart: unless-stopped
     volumes:
@@ -96,7 +96,7 @@ services:
       - "ro.ril.oem.phone_number=+628588871172"
       - "gsm.sim.msisdn=+628588871172"
   redroid2:
-    image: redroid-spoof:15.0.0
+    image: ghcr.io/masehgek/redroid-spoof:15.0.0
     privileged: true
     restart: unless-stopped
     volumes:
@@ -190,7 +190,7 @@ services:
       - "ro.ril.oem.phone_number=+628195906362"
       - "gsm.sim.msisdn=+628195906362"
   redroid3:
-    image: redroid-spoof:15.0.0
+    image: ghcr.io/masehgek/redroid-spoof:15.0.0
     privileged: true
     restart: unless-stopped
     volumes:
@@ -284,7 +284,7 @@ services:
       - "ro.ril.oem.phone_number=+628491814713"
       - "gsm.sim.msisdn=+628491814713"
   redroid4:
-    image: redroid-spoof:15.0.0
+    image: ghcr.io/masehgek/redroid-spoof:15.0.0
     privileged: true
     restart: unless-stopped
     volumes:
@@ -378,7 +378,7 @@ services:
       - "ro.ril.oem.phone_number=+628418719021"
       - "gsm.sim.msisdn=+628418719021"
   redroid5:
-    image: redroid-spoof:15.0.0
+    image: ghcr.io/masehgek/redroid-spoof:15.0.0
     privileged: true
     restart: unless-stopped
     volumes:
@@ -472,7 +472,7 @@ services:
       - "ro.ril.oem.phone_number=+628421697470"
       - "gsm.sim.msisdn=+628421697470"
   redroid6:
-    image: redroid-spoof:15.0.0
+    image: ghcr.io/masehgek/redroid-spoof:15.0.0
     privileged: true
     restart: unless-stopped
     volumes:
