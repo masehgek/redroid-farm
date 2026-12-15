@@ -46,6 +46,9 @@ Contoh untuk 6 device: guest `5555–5560` → host `5566–5571`.
 | `scripts/02-setup-guest.sh` | di guest: `linux-modules-extra`, binderfs, Docker |
 | `scripts/04-deploy-agent.sh` | deploy `cloudphone-agent` ke semua device dengan ID unik |
 | `deploy/agent/run.sh` | runner per-device: push agent + start di background (dipakai `04-deploy-agent.sh`) |
+| `deploy/rootfs/vendor/cloudphone/` | binary agent yang di-bake ke image |
+| `deploy/rootfs/vendor/etc/init/zz-agent.rc` | auto-start agent saat boot |
+| `deploy/rootfs/vendor/etc/zz-agent.sh` | launcher agent (baca `/data/cloudfiles/agent.env` atau prop `androidboot.agent_*`) |
 | `deploy/Dockerfile` | build image `redroid-spoof` (BT HAL di-patch, baca `ro.boot.btmac`) |
 | `deploy/bt_hal.patched` | binary BT HAL hasil patch |
 | `deploy/compose.yaml` | 6 device, identitas lengkap via cmdline (tanpa `.sh`) |
@@ -105,6 +108,26 @@ sudo docker compose -f deploy/compose.yaml up -d
 # 5. (opsional) deploy agent
 sudo ./scripts/04-deploy-agent.sh deploy/agent 6
 ```
+
+## Agent otomatis dari image
+
+`cloudphone-agent` sudah di-bake ke image (`/vendor/cloudphone/`) dan
+auto-start saat `sys.boot_completed=1` lewat `zz-agent.rc`. Konfigurasi dibaca
+dari `/data/cloudfiles/agent.env` (persisten di volume data), atau dari prop
+cmdline:
+
+```bash
+adb shell 'cat > /data/cloudfiles/agent.env' <<ENV
+SIGNALING=wss://contoh.host/register_agent
+ICE_SERVERS=turn:user:pass@host:3479?transport=udp,stun:host:3479
+MAX_FPS=60
+# ID=redroid-1   # default: Android ID device
+ENV
+adb shell 'sh /vendor/etc/zz-agent.sh'   # restart agent tanpa reboot
+```
+
+`device_id` default memakai Android ID (`settings get secure android_id`),
+bukan `redroid15_x86_64` bawaan binary.
 
 ## Auto-push
 

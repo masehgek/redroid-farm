@@ -108,3 +108,14 @@ adb shell "cd /data/local/tmp && setsid nohup ./cloudphone-agent -id redroid-1 >
 Unit default `-m 16384 -smp 6`. Di VPS 8 GB / 2 vCPU sesuaikan, mis.
 `-m 4096 -smp 2` di `/etc/systemd/system/redroid-vm.service`, lalu
 `systemctl daemon-reload && systemctl restart redroid-vm`.
+
+## 12. App VPN crash `Fatal signal 4 (SIGILL)` di `libgojni.so`
+
+Contoh: FlashVPN (`net.flashsoft.flashvpn.activity`) hanya membawa native lib
+`arm64`; saat dijalankan lewat translasi ARM (`libndk_translation`) instruksinya
+crash. TUN bukan penyebabnya: `/dev/net/tun` dibuat `zz-vpn.rc` dan
+`ip tuntap add` sukses.
+
+Opsi: pakai app VPN yang menyediakan lib `x86_64`, atau pasang VPN di level
+guest/container (mis. WireGuard di Ubuntu guest) agar berlaku untuk semua
+container.
