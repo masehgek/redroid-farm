@@ -160,3 +160,15 @@ lewat agent/panel, atau matikan VPN dari dalam:
 ```bash
 docker exec <container> am force-stop <package-vpn>
 ```
+
+Catatan: fix `--abi` harus dilakukan **per device** (tiap container punya
+`/data` sendiri). Kalau `adb install --abi x86_64` menggantung tanpa output,
+pakai sesi manual:
+
+```bash
+adb push app.apk /data/local/tmp/f.apk
+adb shell pm install-create -r --abi x86_64          # -> session ID
+adb shell pm install-write -S <size> <session> base /data/local/tmp/f.apk
+adb shell pm install-commit <session>
+adb shell pm dump <package> | grep primaryCpuAbi     # harus x86_64
+```
