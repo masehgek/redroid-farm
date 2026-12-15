@@ -16,6 +16,12 @@ export DEBIAN_FRONTEND=noninteractive
 sudo apt-get update -qq
 sudo apt-get install -y -qq linux-modules-extra-$(uname -r) docker.io docker-compose-v2 android-tools-adb
 
+# zram swap (proteksi OOM tanpa mengorbankan fitur)
+sudo apt-get install -y -qq systemd-zram-generator
+printf '[zram0]\nzram-size = min(ram / 4, 2048)\ncompression-algorithm = zstd\n' | sudo tee /etc/systemd/zram-generator.conf >/dev/null
+sudo systemctl daemon-reload
+sudo systemctl start systemd-zram-setup@zram0.service || true
+
 # binder module: devices= wajib, tanpa itu binderfs hanya berisi binder-control
 echo binder_linux | sudo tee /etc/modules-load.d/redroid-binder.conf >/dev/null
 echo 'options binder_linux devices=binder,hwbinder,vndbinder' | sudo tee /etc/modprobe.d/redroid-binder.conf >/dev/null
