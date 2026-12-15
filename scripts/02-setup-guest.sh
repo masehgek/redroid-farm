@@ -14,11 +14,14 @@ SSH=(sshpass -p "$SSH_PASS" ssh -o StrictHostKeyChecking=no -o UserKnownHostsFil
 set -euo pipefail
 export DEBIAN_FRONTEND=noninteractive
 sudo apt-get update -qq
-sudo apt-get install -y -qq linux-modules-extra-$(uname -r) docker.io android-tools-adb
+sudo apt-get install -y -qq linux-modules-extra-$(uname -r) docker.io docker-compose-v2 android-tools-adb
 
-# binder module
+# binder module: devices= wajib, tanpa itu binderfs hanya berisi binder-control
 echo binder_linux | sudo tee /etc/modules-load.d/redroid-binder.conf >/dev/null
-sudo modprobe binder_linux || true
+echo 'options binder_linux devices=binder,hwbinder,vndbinder' | sudo tee /etc/modprobe.d/redroid-binder.conf >/dev/null
+if ! sudo modprobe binder_linux devices=binder,hwbinder,vndbinder 2>/dev/null; then
+  echo "binder_linux sudah loaded tanpa parameter -> reboot guest sekali" >&2
+fi
 
 # binderfs mount (kernel >= 5.x exposes binder through binderfs)
 echo 'd /dev/binderfs 0755 root root -' | sudo tee /etc/tmpfiles.d/redroid-binderfs.conf >/dev/null
