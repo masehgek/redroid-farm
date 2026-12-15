@@ -89,6 +89,24 @@ Patch mengubah key property `vendor.bt.rootcanal_mac_address` menjadi
 `ro.boot.btmac` (offset byte 332381, NUL-padded), sehingga MAC BT diambil dari
 `androidboot.btmac` per container — tanpa `setprop` runtime.
 
+## Image container
+
+| | |
+|---|---|
+| Image | `ghcr.io/masehgek/redroid-spoof:15.0.0` |
+| Digest | `sha256:e280cc3d2677d50af12220935f3ca5451e69a6335e42387499ad22072abf9297` |
+| Visibilitas | private - perlu login ghcr.io dulu |
+| Halaman | https://github.com/users/masehgek/packages/container/package/redroid-spoof |
+
+```bash
+echo "$GITHUB_TOKEN" | docker login ghcr.io -u masehgek --password-stdin
+docker pull ghcr.io/masehgek/redroid-spoof:15.0.0
+```
+
+> Package container tidak muncul sebagai file di repo. Agar tampil di sidebar
+> repo: halaman package -> *Package settings* -> *Connect repository* -> pilih
+> `redroid-farm` (sekaligus tempat mengubah visibilitas jadi public).
+
 ## Quick start
 
 ```bash
