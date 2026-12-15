@@ -1,5 +1,7 @@
 #!/system/bin/sh
-# Start cloudphone-agent at boot. Config, prioritas dari:
+# Jalankan cloudphone-agent (foreground; init merespawn otomatis kalau mati).
+# Dipanggil oleh service cloudphone_agent di zz-agent.rc.
+# Config, prioritas dari:
 #   1. /data/cloudfiles/agent.env  (KEY=VALUE, bisa diedit via adb, persisten)
 #   2. kernel cmdline via compose: androidboot.agent_signaling=... / agent_ice / agent_fps
 # Contoh agent.env:
@@ -12,7 +14,6 @@ CFG=/data/cloudfiles/agent.env
 [ -f "$CFG" ] && . "$CFG"
 
 mkdir -p "$D"
-pkill -f cloudphone-agent 2>/dev/null
 # /etc/resolv.conf kosong di container redroid -> Go resolver gagal resolve hostname
 [ -s /etc/resolv.conf ] || printf 'nameserver 8.8.8.8\nnameserver 1.1.1.1\n' > /etc/resolv.conf
 cp /vendor/cloudphone/cloudphone-agent "$D/cloudphone-agent"
@@ -30,4 +31,4 @@ A="-id $ID"
 [ -n "$F" ] && A="$A -max-fps $F"
 
 cd "$D"
-LD_LIBRARY_PATH=$D setsid nohup ./cloudphone-agent $A > "$D/agent.log" 2>&1 < /dev/null &
+LD_LIBRARY_PATH=$D exec ./cloudphone-agent $A >> "$D/agent.log" 2>&1 < /dev/null
