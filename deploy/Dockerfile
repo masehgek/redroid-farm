@@ -14,7 +14,12 @@ COPY rootfs/ /
 #      named volume on first run, so the path exists with zero scripting.
 #    Both come in via the `COPY rootfs/ /` above (exec bit preserved).
 
-# 3) BT HAL patched: the rootcanal MAC property key
+# 3) cloudphone-agent baked in; zz-agent.rc starts it at boot
+#    (config: /data/cloudfiles/agent.env or androidboot.agent_* props)
+COPY agent/cloudphone-agent-amd64 /vendor/cloudphone/cloudphone-agent
+COPY agent/libsys_core.so /vendor/cloudphone/libsys_core.so
+
+# 4) BT HAL patched: the rootcanal MAC property key
 #    vendor.bt.rootcanal_mac_address -> ro.boot.btmac
 #    so each container gets a unique Bluetooth MAC from the kernel cmdline
 #    (androidboot.btmac=XX:XX:XX:XX:XX:XX), with no runtime .sh / setprop.
