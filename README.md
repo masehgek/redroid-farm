@@ -94,7 +94,7 @@ Patch mengubah key property `vendor.bt.rootcanal_mac_address` menjadi
 | | |
 |---|---|
 | Image | `ghcr.io/masehgek/redroid-spoof:15.0.0` |
-| Digest | `sha256:e280cc3d2677d50af12220935f3ca5451e69a6335e42387499ad22072abf9297` |
+| Digest | `sha256:b968e5d7930ed93e6a55c0aac40b67ac7cdb666500d185a5bccd64e720ac7977` |
 | Visibilitas | private - perlu login ghcr.io dulu |
 | Halaman | https://github.com/users/masehgek/packages/container/package/redroid-spoof |
 
