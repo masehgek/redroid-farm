@@ -45,6 +45,7 @@ Contoh untuk 6 device: guest `5555–5560` → host `5566–5571`.
 | `scripts/01-provision-host.sh` | install QEMU, unduh image Ubuntu cloud, buat cloud-init seed |
 | `scripts/02-setup-guest.sh` | di guest: `linux-modules-extra`, binderfs, Docker |
 | `scripts/04-deploy-agent.sh` | deploy `cloudphone-agent` ke semua device dengan ID unik |
+| `deploy/agent/run.sh` | runner per-device: push agent + start di background (dipakai `04-deploy-agent.sh`) |
 | `deploy/Dockerfile` | build image `redroid-spoof` (BT HAL di-patch, baca `ro.boot.btmac`) |
 | `deploy/bt_hal.patched` | binary BT HAL hasil patch |
 | `deploy/compose.yaml` | 6 device, identitas lengkap via cmdline (tanpa `.sh`) |
@@ -102,7 +103,7 @@ cd deploy && sudo docker build -t redroid-spoof:15.0.0 .
 sudo docker compose -f deploy/compose.yaml up -d
 
 # 5. (opsional) deploy agent
-sudo ./scripts/04-deploy-agent.sh /path/agent-deploy 6
+sudo ./scripts/04-deploy-agent.sh deploy/agent 6
 ```
 
 ## Auto-push

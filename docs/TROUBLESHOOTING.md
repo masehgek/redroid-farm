@@ -60,3 +60,50 @@ Pastikan `/dev/kvm` ada dan nested aktif:
 ls -l /dev/kvm
 cat /sys/module/kvm_amd/parameters/nested   # 1
 ```
+
+## 7. `binderfs` hanya berisi `binder-control` (tanpa `binder`/`hwbinder`/`vndbinder`)
+
+`modprobe binder_linux` tanpa parameter tidak membuat device node. Parameter
+hanya dibaca saat modul pertama kali di-load:
+
+```bash
+echo 'options binder_linux devices=binder,hwbinder,vndbinder' | sudo tee /etc/modprobe.d/redroid-binder.conf
+# kalau modul sudah terlanjur loaded: umount /dev/binderfs, lalu reboot guest
+sudo reboot
+ls /dev/binderfs   # binder binder-control features hwbinder vndbinder
+```
+
+## 8. `docker: 'compose' is not a docker command`
+
+Paket `docker.io` di Ubuntu tidak membawa plugin compose:
+
+```bash
+sudo apt-get install -y docker-compose-v2
+```
+
+## 9. Agent gagal resolve domain: `lookup ... on [::1]:53: connection refused`
+
+`/etc/resolv.conf` di container Redroid kosong, padahal jaringan jalan
+(`ping 1.1.1.1` sukses). Isi DNS dari sisi device:
+
+```bash
+adb root
+adb shell 'printf "nameserver 8.8.8.8\nnameserver 1.1.1.1\n" > /etc/resolv.conf'
+```
+
+Ulangi setelah container di-restart (Android init membuat ulang `/etc`).
+
+## 10. `adb shell` menggantung saat agent dijalankan di background
+
+Proses background mewarisi stdout/stdin koneksi adb sehingga adb tidak pernah
+mendapat EOF. Detach penuh:
+
+```bash
+adb shell "cd /data/local/tmp && setsid nohup ./cloudphone-agent -id redroid-1 > agent.log 2>&1 < /dev/null &"
+```
+
+## 11. QEMU gagal start di VPS kecil
+
+Unit default `-m 16384 -smp 6`. Di VPS 8 GB / 2 vCPU sesuaikan, mis.
+`-m 4096 -smp 2` di `/etc/systemd/system/redroid-vm.service`, lalu
+`systemctl daemon-reload && systemctl restart redroid-vm`.
