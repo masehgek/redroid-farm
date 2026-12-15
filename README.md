@@ -99,10 +99,10 @@ sudo systemctl enable --now redroid-vm   # setelah unit dipasang
 # 2. setup guest (sekali)
 sudo ./scripts/02-setup-guest.sh
 
-# 3. build image patched (di guest)
-cd deploy && sudo docker build -t redroid-spoof:15.0.0 .
-# atau pakai image siap pakai:
-# sudo docker pull ghcr.io/masehgek/redroid-spoof:15.0.0
+# 3. image (di guest): compose memakai ghcr.io/masehgek/redroid-spoof:15.0.0
+sudo docker pull ghcr.io/masehgek/redroid-spoof:15.0.0
+# kalau mau build sendiri dari Dockerfile, tag dengan nama yang sama:
+# cd deploy && sudo docker build -t ghcr.io/masehgek/redroid-spoof:15.0.0 .
 
 # 4. jalankan 6 device (tanpa .sh)
 sudo docker compose -f deploy/compose.yaml up -d
