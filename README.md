@@ -113,10 +113,10 @@ sudo ./scripts/04-deploy-agent.sh deploy/agent 6
 
 ## Agent otomatis dari image
 
-`cloudphone-agent` sudah di-bake ke image (`/vendor/cloudphone/`) dan
-auto-start saat `sys.boot_completed=1` lewat `zz-agent.rc`. Konfigurasi dibaca
-dari `/data/cloudfiles/agent.env` (persisten di volume data), atau dari prop
-cmdline:
+`cloudphone-agent` sudah di-bake ke image (`/vendor/cloudphone/`) dan berjalan
+sebagai service init `cloudphone_agent` (auto-start saat `sys.boot_completed=1`,
+di-respawn otomatis kalau mati). Konfigurasi dibaca dari
+`/data/cloudfiles/agent.env` (persisten di volume data), atau dari prop cmdline:
 
 ```bash
 adb shell 'cat > /data/cloudfiles/agent.env' <<ENV
@@ -125,7 +125,7 @@ ICE_SERVERS=turn:user:pass@host:3479?transport=udp,stun:host:3479
 MAX_FPS=60
 # ID=redroid-1   # default: Android ID device
 ENV
-adb shell 'sh /vendor/etc/zz-agent.sh'   # restart agent tanpa reboot
+adb shell 'stop cloudphone_agent; start cloudphone_agent'   # restart agent tanpa reboot
 ```
 
 `device_id` default memakai Android ID (`settings get secure android_id`),

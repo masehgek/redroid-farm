@@ -119,3 +119,15 @@ crash. TUN bukan penyebabnya: `/dev/net/tun` dibuat `zz-vpn.rc` dan
 Opsi: pakai app VPN yang menyediakan lib `x86_64`, atau pasang VPN di level
 guest/container (mis. WireGuard di Ubuntu guest) agar berlaku untuk semua
 container.
+
+## 13. Agent mati setelah boot dan tidak hidup lagi
+
+Gejala: `ps` tidak menemukan `cloudphone-agent`, log berhenti tiba-tiba tanpa
+panic (dibunuh tanpa jejak). Agent sekarang berjalan sebagai service init
+(`zz-agent.rc`), jadi init otomatis merespawn bila mati.
+
+```bash
+adb shell getprop init.svc.cloudphone_agent   # harus "running"
+adb shell 'stop cloudphone_agent; start cloudphone_agent'   # restart manual
+adb shell tail /data/local/tmp/agent.log
+```
