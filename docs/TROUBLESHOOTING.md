@@ -45,11 +45,12 @@ ro.product.cpu.abilist32=x86,armeabi-v7a,armeabi
 ## 5. Dashboard hanya menampilkan 1 device
 
 Semua `cloudphone-agent` memakai `device_id` bawaan yang sama
-(`redroid15_x86_64`). Deploy dengan ID unik:
+(`redroid15_x86_64`). Deploy dengan ID unik. `deploy/agent/run.sh` otomatis
+memakai **Android ID** device kalau `-id` tidak diberikan:
 
 ```bash
-./run.sh 127.0.0.1:5566 -id redroid-1
-./run.sh 127.0.0.1:5567 -id redroid-2
+./run.sh 127.0.0.1:5566                     # device_id = settings get secure android_id
+./run.sh 127.0.0.1:5566 -id redroid-1        # atau label manual
 ```
 
 ## 6. Nested VM tidak mau jalan
