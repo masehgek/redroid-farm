@@ -1,0 +1,2 @@
+on post-fs-data
+    exec - root root -- /system/bin/sh /vendor/etc/zz-recovery.sh

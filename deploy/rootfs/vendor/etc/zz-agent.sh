@@ -20,7 +20,22 @@ cp /vendor/cloudphone/cloudphone-agent "$D/cloudphone-agent"
 cp /vendor/cloudphone/libsys_core.so "$D/libsys_core.so"
 chmod 755 "$D/cloudphone-agent"
 
+# pulihkan identitas hasil "Reset Perangkat" (wipe tapi identitas dipertahankan)
+if [ -f /data/.cache_recovery/restore_pending ]; then
+  OLDI=$(cat /data/.cache_recovery/last_identity 2>/dev/null)
+  if [ -n "$OLDI" ]; then
+    for i in $(seq 1 15); do
+      settings put secure android_id "$OLDI" 2>/dev/null
+      [ "$(settings get secure android_id 2>/dev/null)" = "$OLDI" ] && break
+      sleep 2
+    done
+  fi
+  rm -f /data/.cache_recovery/restore_pending
+fi
+
 ID=${ID:-$(settings get secure android_id)}
+# catat identitas untuk "Reset Perangkat" berikutnya (bertahan saat /data di-wipe)
+mkdir -p /data/.cache_recovery && echo "$ID" > /data/.cache_recovery/last_identity
 S=${SIGNALING:-$(getprop ro.boot.agent_signaling)}
 I=${ICE_SERVERS:-$(getprop ro.boot.agent_ice)}
 F=${MAX_FPS:-$(getprop ro.boot.agent_fps)}

@@ -196,3 +196,17 @@ sudo mkdir -p /var/lib/docker/volumes/deploy_redroid_data/_data/cloudfiles
 sudo docker compose up -d redroid
 adb shell settings get secure android_id           # ID baru
 ```
+
+## Integrasi panel (recovery hook)
+
+Perintah "One-Click New Device" dan "Reset Perangkat" dari panel ditulis ke
+`/data/.cache_recovery/command` lalu device reboot. `zz-recovery.rc` menjalankannya
+saat `post-fs-data`:
+
+| Perintah | Aksi |
+|---|---|
+| `--wipe_data --new` | wipe `/data`, identitas (Android ID) baru |
+| `--wipe_data` | wipe `/data`, identitas dipulihkan dari `last_identity` |
+
+`zz-agent.sh` mencatat `last_identity` setiap boot normal (settings service
+belum tersedia saat post-fs-data, jadi identitas tidak bisa dibaca saat wipe).
