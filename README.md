@@ -181,3 +181,18 @@ Perubahan di folder ini disinkronkan otomatis ke GitHub tiap menit oleh job
 - Password guest disimpan di `secrets/guest-password` (gitignored), bukan di repo.
 - Image Redroid pihak ketiga membawa komponen Google proprietary; kamu
   bertanggung jawab atas lisensi/ToS-nya.
+
+## Reset device (Android ID baru)
+
+Android ID dibuat saat `/data` pertama kali diinisialisasi, jadi hapus volume
+data lalu isi ulang `agent.env` sebelum container dinyalakan:
+
+```bash
+cd deploy
+sudo docker compose down -v                       # hapus container + volume data
+sudo docker volume create deploy_redroid_data
+sudo mkdir -p /var/lib/docker/volumes/deploy_redroid_data/_data/cloudfiles
+# tulis /var/lib/docker/volumes/deploy_redroid_data/_data/cloudfiles/agent.env
+sudo docker compose up -d redroid
+adb shell settings get secure android_id           # ID baru
+```
