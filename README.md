@@ -46,6 +46,7 @@ Contoh untuk 6 device: guest `5555–5560` → host `5566–5571`.
 | `scripts/02-setup-guest.sh` | di guest: `linux-modules-extra`, binderfs, Docker |
 | `scripts/04-deploy-agent.sh` | deploy `cloudphone-agent` ke semua device dengan ID unik |
 | `deploy/agent/run.sh` | runner per-device: push agent + start di background (dipakai `04-deploy-agent.sh`) |
+| `deploy/pick-devices.sh` | pilih N device **acak** dari compose, seed `agent.env`, lalu start |
 | `deploy/rootfs/vendor/cloudphone/` | binary agent yang di-bake ke image |
 | `deploy/rootfs/vendor/etc/init/zz-agent.rc` | auto-start agent saat boot |
 | `deploy/rootfs/vendor/etc/zz-agent.sh` | launcher agent (baca `/data/cloudfiles/agent.env` atau prop `androidboot.agent_*`) |
