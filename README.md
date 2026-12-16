@@ -130,6 +130,16 @@ sudo systemctl daemon-reload && sudo systemctl restart redroid-vm
 
 ## Quick start
 
+Deploy dari nol di VPS baru cukup satu perintah (detail di `AGENTS.md`):
+
+```bash
+sudo SIGNALING=wss://<host>/register_agent \
+     ICE_SERVERS="turn:<user>:<pass>@<host>:3479?transport=udp,stun:<host>:3479" \
+     ./scripts/00-bootstrap.sh 2
+```
+
+Langkah manual:
+
 ```bash
 # 1. di host boxd (root)
 sudo ./scripts/01-provision-host.sh
