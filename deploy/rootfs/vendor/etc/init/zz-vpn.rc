@@ -1,3 +1,10 @@
+service vpn_guard /system/bin/sh /vendor/etc/zz-vpn-guard.sh
+    class main
+    user root
+    group root
+    disabled
+
 on post-fs-data
     mkdir /dev/net 0755 root root
     exec - root root -- /system/bin/sh /vendor/etc/vpn-tun.sh
+    start vpn_guard
