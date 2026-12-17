@@ -7,6 +7,7 @@
 # (settings service belum tersedia di fase ini).
 CMD=/data/.cache_recovery/command
 KEEP=/data/.cache_recovery
+CFG=/data/cloudfiles
 [ -f "$CMD" ] || exit 0
 FLAGS=$(cat "$CMD")
 case "$FLAGS" in
@@ -15,7 +16,7 @@ case "$FLAGS" in
       [ -s "$KEEP/last_identity" ] && touch "$KEEP/restore_pending"
     fi
     for d in /data/* /data/.[!.]*; do
-      case "$d" in "$KEEP") continue;; esac
+      case "$d" in "$KEEP"|"$CFG") continue;; esac
       rm -rf "$d"
     done
     rm -f "$CMD"
