@@ -186,3 +186,23 @@ ROOT=1
 
 Cek: `adb shell ps -A -o ARGS | grep cloudphone-agent | grep -o -- -root`
 dan `agent.log` harus memuat `[Agent] Received clipboard from device`.
+
+## 16. Verifikasi IP publik dari sisi app (bukan shell)
+
+`curl` via adb/shell selalu menampilkan IP VPS karena guard VPN
+(`zz-vpn-guard`) mengecualikan UID root/shell ke eth0. Untuk bukti sisi app:
+
+```bash
+# routing per-UID app: harus dev tun0
+adb shell ip route get 1.1.1.1 uid <uid-app>
+# app di foreground + koneksinya beralamat lokal IP tun0
+adb shell pidof <package>
+adb shell ss -tnp | grep <pid>
+# IP exit sebenarnya: buka https://api.ipify.org di WebView Shell (proses app)
+adb shell am start -a android.intent.action.VIEW -d https://api.ipify.org
+```
+
+Hasil terverifikasi: Duku (uid 10089) di kedua device ESTAB dari alamat
+tun0 ke server-nya masing-masing; WebView (app) menampilkan IP exit
+51.158.231.54 (RMX3301) dan 195.181.168.36 (2211133G) - beda dari IP VPS.
+Agent tetap di eth0 ke signaling/TURN sehingga panel tidak putus.
