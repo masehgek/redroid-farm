@@ -89,7 +89,8 @@ noatime) -> kirim `deploy/` -> pull/build image -> `pick-devices.sh N`.
 | `scripts/01-provision-host.sh` | QEMU, cloud image, unit redroid-vm |
 | `scripts/02-setup-guest.sh` | binder, docker, zram, tuning guest |
 | `scripts/99-status.sh` | cek status: unit, guest, adb, agent, VPN, panel |
-| `deploy/Dockerfile` | image redroid + agent + rootfs patch |
+| `.github/workflows/` | CI lint (`ci.yml`) + build/push image saat tag `v*` (`release.yml`) |
+| `deploy/Dockerfile` | image redroid + agent + rootfs patch (base image dipin by digest) |
 | `deploy/compose.yaml` | 6 identitas device (model, IMEI, MAC, dll) |
 | `deploy/pick-devices.sh` | pilih device acak + seed agent.env |
 | `deploy/agent/` | binary agent + runner manual |
@@ -101,6 +102,10 @@ noatime) -> kirim `deploy/` -> pull/build image -> `pick-devices.sh N`.
 
 - Kernel VM host tidak punya binder/ashmem - jangan coba jalankan redroid
   langsung di host.
+- Kapasitas realistis: host 8 GB -> 1 device per ~2-2,5 GB RAM guest; di host
+  8 GB pakai `GUEST_MEM=5120 GUEST_SMP=2` untuk 2 device (3 tidak muat).
+- Upgrade image aman: volume `/data` dipertahankan saat `up -d --force-recreate`
+  (Android ID & aplikasi tetap); cek sesudahnya dengan `sudo ./scripts/99-status.sh`.
 - App VPN dengan lib ARM64 saja akan crash SIGILL di redroid -> install ulang
   APK dengan `--abi x86_64` per device (fallback sesi `pm install-create`).
 - Baca `docs/TROUBLESHOOTING.md` dulu sebelum debug masalah baru.

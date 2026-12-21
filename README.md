@@ -1,5 +1,7 @@
 # Redroid Farm
 
+[![CI](https://github.com/masehgek/redroid-farm/actions/workflows/ci.yml/badge.svg)](https://github.com/masehgek/redroid-farm/actions/workflows/ci.yml)
+
 Menjalankan banyak instance **Redroid** (Android 15, GApps, ARM64 translation) di
 atas VM Linux yang kernel-nya tidak punya driver `binder`.
 
@@ -97,8 +99,10 @@ Patch mengubah key property `vendor.bt.rootcanal_mac_address` menjadi
 | | |
 |---|---|
 | Image | `ghcr.io/masehgek/redroid-spoof:15.0.0` |
+| Base image | `erstt/redroid:15.0.0_ndk_litegapps_AVD` (dipin by digest di `deploy/Dockerfile`) |
 | Visibilitas | repo GitHub public; package GHCR private - perlu login ghcr.io untuk pull |
 | Halaman | https://github.com/users/masehgek/packages/container/package/redroid-spoof |
+| Release | tag `v*` -> `.github/workflows/release.yml` build & push image `:X.Y.Z` + `:latest` |
 
 ```bash
 echo "$GITHUB_TOKEN" | docker login ghcr.io -u masehgek --password-stdin
@@ -126,6 +130,18 @@ printf '[Service]\nEnvironment=GUEST_MEM=5120 GUEST_SMP=2\n' \
   | sudo tee /etc/systemd/system/redroid-vm.service.d/override.conf
 sudo systemctl daemon-reload && sudo systemctl restart redroid-vm
 ```
+
+Perkiraan kapasitas (satu device ±2–2,5 GB RAM; boot awal berat, beri waktu
+2–3 menit):
+
+| RAM VM host | `GUEST_MEM` / `GUEST_SMP` | Device realistis |
+|---|---|---|
+| 8 GB | 5120 / 2 | 2 (maks; host masih sisa ±1 GB) |
+| 16 GB | 10240 / 4 | 3–4 |
+| 32 GB | 20480 / 8 | 6 |
+
+> Jumlah device yang benar-benar aktif dipilih oleh `deploy/pick-devices.sh`
+> dari 6 service di `deploy/compose.yaml`; default-nya 2.
 
 - Disk guest: `cache=none,aio=io_uring,discard=unmap` + `num-queues=2` - RAM host
   tidak dipakai ganda, I/O paralel; `sudo fstrim -av` di guest mengecilkan qcow2.
@@ -190,6 +206,40 @@ adb shell 'stop cloudphone_agent; start cloudphone_agent'   # restart agent tanp
 
 `device_id` default memakai Android ID (`settings get secure android_id`),
 bukan `redroid15_x86_64` bawaan binary.
+
+## Upgrade image (data aman)
+
+Volume `/data` tiap device dipertahankan saat container di-recreate, jadi
+Android ID dan aplikasi tidak hilang.
+
+```bash
+# di guest (setelah perubahan repo disalin/di-pull ke guest)
+cd ~/deploy
+sudo docker pull ghcr.io/masehgek/redroid-spoof:15.0.0   # atau docker build lokal
+sudo docker compose up -d --force-recreate redroid2 redroid5  # service yang aktif
+```
+
+Lihat service yang aktif dengan `sudo docker compose ps --status running`.
+Alternatif: `./pick-devices.sh 2` (pilih ulang acak, volume tetap). Setelah
+itu cek dari host: `sudo ./scripts/99-status.sh`.
+
+## Auto `adb connect` setelah boot (opsional)
+
+QEMU sudah mem-forward port, tetapi adb di host tidak tahu device ada sampai
+`adb connect` dijalankan. Supaya otomatis setiap `redroid-vm` start, pasang
+drop-in di host:
+
+```bash
+sudo mkdir -p /etc/systemd/system/redroid-vm.service.d
+sudo tee /etc/systemd/system/redroid-vm.service.d/adb-connect.conf >/dev/null <<'EOF'
+[Service]
+ExecStartPost=/bin/sh -c 'for i in $(seq 1 12); do sleep 15; for p in 5566 5567 5568 5569 5570 5571; do adb connect 127.0.0.1:$p >/dev/null 2>&1; done; done &'
+EOF
+sudo systemctl daemon-reload
+```
+
+Loop 3 menit itu memberi waktu container Android selesai boot. Cek dengan
+`adb devices` atau `sudo ./scripts/99-status.sh`.
 
 ## Cek status
 
