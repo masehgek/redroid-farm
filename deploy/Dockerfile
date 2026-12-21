@@ -1,4 +1,4 @@
-FROM erstt/redroid:15.0.0_ndk_litegapps_AVD
+FROM erstt/redroid:15.0.0_ndk_litegapps_AVD@sha256:ba40e6eb5675a207398bd51ae3f0ae9db18f67c11d362ef7a0bddbfb20577629
 
 # 1) De-x86 the build identifiers baked into build.prop (display id, description,
 #    flavor, product, and every partition build fingerprint / product model).
