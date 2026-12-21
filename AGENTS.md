@@ -22,7 +22,7 @@ Port: adb device ke-i = host `5565+i` (5566..5571) -> guest `5554+i` -> containe
 - Ubuntu 24.04, akses root
 - `/dev/kvm` ada dan nested virtualization aktif (`cat /sys/module/kvm_amd/parameters/nested` = 1)
 - RAM >= 8 GB, disk kosong >= 60 GB
-- Akses GitHub ke repo ini (private: `gh auth login` atau token/SSH key)
+- Akses GitHub ke repo ini (public: clone langsung; push butuh `gh auth login`)
 
 ## Deploy dari nol (satu perintah)
 
@@ -62,6 +62,8 @@ noatime) -> kirim `deploy/` -> pull/build image -> `pick-devices.sh N`.
 
 ## Operasional
 
+- Cek cepat semua (unit, guest, container, adb, agent, VPN, panel):
+  `sudo ./scripts/99-status.sh`.
 - Setelah VPS/guest reboot: `adb connect 127.0.0.1:5566` (dst) harus dijalankan
   manual lagi; agent & container pulih sendiri (tunggu 2-3 menit).
 - Agent status: `adb shell getprop init.svc.cloudphone_agent`, log
@@ -75,7 +77,9 @@ noatime) -> kirim `deploy/` -> pull/build image -> `pick-devices.sh N`.
   Android ID berubah (atau dipulihkan untuk Reset).
 - Tuning guest: `GUEST_MEM`/`GUEST_SMP` via drop-in
   `/etc/systemd/system/redroid-vm.service.d/override.conf`.
-- Image: `ghcr.io/masehgek/redroid-spoof:15.0.0` (private, butuh login ghcr.io).
+- Image: `ghcr.io/masehgek/redroid-spoof:15.0.0` (repo public, package GHCR
+  private; tanpa login ghcr.io, bootstrap fallback `docker build` dari
+  `deploy/Dockerfile`).
 
 ## Repo map
 
@@ -84,6 +88,7 @@ noatime) -> kirim `deploy/` -> pull/build image -> `pick-devices.sh N`.
 | `scripts/00-bootstrap.sh` | deploy satu perintah dari VPS kosong |
 | `scripts/01-provision-host.sh` | QEMU, cloud image, unit redroid-vm |
 | `scripts/02-setup-guest.sh` | binder, docker, zram, tuning guest |
+| `scripts/99-status.sh` | cek status: unit, guest, adb, agent, VPN, panel |
 | `deploy/Dockerfile` | image redroid + agent + rootfs patch |
 | `deploy/compose.yaml` | 6 identitas device (model, IMEI, MAC, dll) |
 | `deploy/pick-devices.sh` | pilih device acak + seed agent.env |

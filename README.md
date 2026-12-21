@@ -42,6 +42,8 @@ Contoh untuk 6 device: guest `5555–5560` → host `5566–5571`.
 
 | Path | Fungsi |
 |---|---|
+| `scripts/00-bootstrap.sh` | deploy satu perintah dari VPS kosong |
+| `scripts/99-status.sh` | cek status cepat (unit, guest, container, adb, agent, VPN, panel) |
 | `scripts/01-provision-host.sh` | install QEMU, unduh image Ubuntu cloud, buat cloud-init seed |
 | `scripts/02-setup-guest.sh` | di guest: `linux-modules-extra`, binderfs, Docker |
 | `scripts/04-deploy-agent.sh` | deploy `cloudphone-agent` ke semua device dengan ID unik |
@@ -95,13 +97,19 @@ Patch mengubah key property `vendor.bt.rootcanal_mac_address` menjadi
 | | |
 |---|---|
 | Image | `ghcr.io/masehgek/redroid-spoof:15.0.0` |
-| Visibilitas | private - perlu login ghcr.io dulu |
+| Visibilitas | repo GitHub public; package GHCR private - perlu login ghcr.io untuk pull |
 | Halaman | https://github.com/users/masehgek/packages/container/package/redroid-spoof |
 
 ```bash
 echo "$GITHUB_TOKEN" | docker login ghcr.io -u masehgek --password-stdin
 docker pull ghcr.io/masehgek/redroid-spoof:15.0.0
 ```
+
+Tanpa login GHCR, `docker pull` gagal (package private). Itu tidak memblokir
+deploy: `scripts/00-bootstrap.sh` mencoba pull dulu lalu otomatis fallback ke
+`docker build -t ghcr.io/masehgek/redroid-spoof:15.0.0 .` dari `deploy/Dockerfile`
+(base image ditarik dari Docker Hub), sehingga `deploy/compose.yaml` tetap
+menemukan image lokal dengan nama yang sama.
 
 > Package container tidak muncul sebagai file di repo. Agar tampil di sidebar
 > repo: halaman package -> *Package settings* -> *Connect repository* -> pilih
@@ -158,6 +166,9 @@ sudo docker compose -f deploy/compose.yaml up -d
 
 # 5. (opsional) deploy agent
 sudo ./scripts/04-deploy-agent.sh deploy/agent 6
+
+# 6. cek status semuanya
+sudo ./scripts/99-status.sh
 ```
 
 ## Agent otomatis dari image
@@ -180,10 +191,18 @@ adb shell 'stop cloudphone_agent; start cloudphone_agent'   # restart agent tanp
 `device_id` default memakai Android ID (`settings get secure android_id`),
 bukan `redroid15_x86_64` bawaan binary.
 
-## Auto-push
+## Cek status
 
-Perubahan di folder ini disinkronkan otomatis ke GitHub tiap menit oleh job
-`run` di `/home/boxd/redroid-autopush/autopush.run.ts` (lihat `run jobs`).
+```bash
+sudo ./scripts/99-status.sh
+```
+
+Memeriksa: unit `redroid-vm`, SSH guest, container yang running, `adb connect`
+ke port hostfwd (dipetakan dari port guest + cmdline QEMU), `sys.boot_completed`,
+`init.svc.cloudphone_agent`, VPN (`tun0`) + guard VPN (`init.svc.vpn_guard`,
+rule `10400`/`10401`), dan `GET /healthz` panel dari `SIGNALING` di `agent.env`.
+Exit non-zero bila ada cek penting yang gagal; VPN yang belum nyala (wajar
+setelah reboot) hanya WARN.
 
 ## Catatan keamanan
 
@@ -221,3 +240,17 @@ saat `post-fs-data`:
 
 `zz-agent.sh` mencatat `last_identity` setiap boot normal (settings service
 belum tersedia saat post-fs-data, jadi identitas tidak bisa dibaca saat wipe).
+
+## Lisensi
+
+Kode dan skrip di repo ini berlisensi [MIT](LICENSE).
+
+Komponen pihak ketiga **tidak** tercakup lisensi MIT dan mengikuti lisensi
+masing-masing:
+
+- base image `erstt/redroid:15.0.0_ndk_litegapps_AVD`, Redroid, serta
+  GApps/Google proprietary di dalamnya;
+- file yang di-COPY dari base image ke `deploy/rootfs/` (mis. `Settings.apk`,
+  `telephony-common.jar`);
+- `apks/flashvpn-x86_64.apk` (APK pihak ketiga, hanya repack lib x86_64);
+- binary `deploy/agent/cloudphone-agent-amd64` dan `libsys_core.so`.
