@@ -38,7 +38,6 @@ VM host (Ubuntu 24.04, kernel 6.18)
 Contoh untuk 6 device: guest `5555–5560` → host `5566–5571`.
 
 > Akses publik dibatasi maksimal **3 port raw** per VM; buka seperlunya saja.
->
 
 ## Isi repo
 
