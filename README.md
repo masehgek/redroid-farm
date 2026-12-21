@@ -100,24 +100,23 @@ Patch mengubah key property `vendor.bt.rootcanal_mac_address` menjadi
 |---|---|
 | Image | `ghcr.io/masehgek/redroid-spoof:15.0.0` |
 | Base image | `erstt/redroid:15.0.0_ndk_litegapps_AVD` (dipin by digest di `deploy/Dockerfile`) |
-| Visibilitas | repo GitHub public; package GHCR private - perlu login ghcr.io untuk pull |
+| Visibilitas | repo GitHub public; package GHCR public - pull tanpa login |
 | Halaman | https://github.com/users/masehgek/packages/container/package/redroid-spoof |
 | Release | tag `v*` -> `.github/workflows/release.yml` build & push image `:X.Y.Z` + `:latest` |
 
 ```bash
-echo "$GITHUB_TOKEN" | docker login ghcr.io -u masehgek --password-stdin
 docker pull ghcr.io/masehgek/redroid-spoof:15.0.0
 ```
 
-Tanpa login GHCR, `docker pull` gagal (package private). Itu tidak memblokir
-deploy: `scripts/00-bootstrap.sh` mencoba pull dulu lalu otomatis fallback ke
+Package GHCR public, jadi pull jalan tanpa login. Kalau pull gagal (mis. offline),
+`scripts/00-bootstrap.sh` otomatis fallback ke
 `docker build -t ghcr.io/masehgek/redroid-spoof:15.0.0 .` dari `deploy/Dockerfile`
 (base image ditarik dari Docker Hub), sehingga `deploy/compose.yaml` tetap
 menemukan image lokal dengan nama yang sama.
 
 > Package container tidak muncul sebagai file di repo. Agar tampil di sidebar
 > repo: halaman package -> *Package settings* -> *Connect repository* -> pilih
-> `redroid-farm` (sekaligus tempat mengubah visibilitas jadi public).
+> `redroid-farm`.
 
 ## Tuning resource
 

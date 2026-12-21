@@ -77,8 +77,8 @@ noatime) -> kirim `deploy/` -> pull/build image -> `pick-devices.sh N`.
   Android ID berubah (atau dipulihkan untuk Reset).
 - Tuning guest: `GUEST_MEM`/`GUEST_SMP` via drop-in
   `/etc/systemd/system/redroid-vm.service.d/override.conf`.
-- Image: `ghcr.io/masehgek/redroid-spoof:15.0.0` (repo public, package GHCR
-  private; tanpa login ghcr.io, bootstrap fallback `docker build` dari
+- Image: `ghcr.io/masehgek/redroid-spoof:15.0.0` (repo & package GHCR public;
+  pull tanpa login. Bila pull gagal, bootstrap fallback `docker build` dari
   `deploy/Dockerfile`).
 
 ## Repo map
