@@ -26,7 +26,7 @@ fi
 [ -n "$TPL" ] || { echo "agent.env template tidak ditemukan (set AGENT_ENV_SRC)" >&2; exit 1; }
 
 PICKED=$(echo "$MAP" | shuf -n "$N")
-PICKED_SP=$(echo $PICKED)
+PICKED_SP="$PICKED"
 
 # seed agent.env di volume service terpilih
 for s in $PICKED; do

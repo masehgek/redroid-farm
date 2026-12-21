@@ -74,7 +74,7 @@ echo "### menunggu boot + injeksi GSM"
 for i in $(seq 1 "$COUNT"); do
   [ -n "$ONLY" ] && [ "$i" != "$ONLY" ] && continue
   PORT=$((5554+i))
-  for t in $(seq 1 90); do
+  for _ in $(seq 1 90); do
     adb connect "localhost:$PORT" >/dev/null 2>&1
     [ "$(adb -s localhost:$PORT shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = "1" ] && break
     sleep 2

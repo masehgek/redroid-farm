@@ -28,7 +28,7 @@ DEBIAN_FRONTEND=noninteractive apt-get install -y -qq android-tools-adb >/dev/nu
 systemctl restart redroid-vm
 
 echo "== 2/5 tunggu guest SSH (port 2222) =="
-for i in $(seq 1 60); do
+for _ in $(seq 1 60); do
   timeout 2 bash -c 'echo > /dev/tcp/127.0.0.1/2222' 2>/dev/null && break
   sleep 5
 done
@@ -45,7 +45,7 @@ if ! "${SSH[@]}" 'ls /dev/binderfs 2>/dev/null | grep -q hwbinder'; then
   echo "reboot guest agar binder devices aktif..."
   "${SSH[@]}" 'sudo reboot' || true
   sleep 30
-  for i in $(seq 1 60); do
+  for _ in $(seq 1 60); do
     timeout 2 bash -c 'echo > /dev/tcp/127.0.0.1/2222' 2>/dev/null && break
     sleep 5
   done
