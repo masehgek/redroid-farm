@@ -1,4 +1,5 @@
 #!/bin/bash
+# shellcheck disable=SC2086  # $SERIAL sengaja berisi "-s <serial>" (word-splitting)
 
 if [ "$1" == "-h" ] || [ "$1" == "--help" ]; then
     echo "Usage: ./run.sh [adb-serial] [options]"
